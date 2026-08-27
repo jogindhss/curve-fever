@@ -383,3 +383,18 @@ input[type="text"]:focus, input[type="number"]:focus { outline: 2px solid #22d3e
   transition: opacity 0.15s ease;
 }
 .lobby-warning.visible { opacity: 1; }
+
+/* ---------------------------------------------------------- responsive --- */
+
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  #app { flex-direction: column; padding: 10px; gap: 10px; }
+  #hud { flex: 0 0 auto; max-height: 34vh; }
+  .score-list { flex-direction: row; flex-wrap: wrap; }
+  .score-row { flex: 1 1 150px; }
+  .hud-foot { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .countdown { animation: none !important; }
+  * { transition-duration: 0.01ms !important; }
+}

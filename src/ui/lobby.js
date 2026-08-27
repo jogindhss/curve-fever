@@ -173,6 +173,7 @@
     },
 
     rerender: function (app) {
+      if (CF.Storage) CF.Storage.save();
       app.showScreen(S.LOBBY, true);
     },
 
@@ -239,6 +240,7 @@
         difficulty: e.difficulty,
         keys: { left: e.keys.left, right: e.keys.right }
       }));
+      if (CF.Storage) CF.Storage.save();
       app.game.startMatch(roster, 'local');
     }
   };

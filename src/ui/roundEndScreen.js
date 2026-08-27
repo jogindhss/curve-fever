@@ -65,7 +65,7 @@
 
       return h('div', { class: 'panel wide' }, [
         h('h1', { class: 'title', text: (standings[0] ? standings[0].name : 'Nobody') + ' wins the match' }),
-        h('p', { class: 'subtitle', text: 'First to ' + game.targetScore + ' · ' + game.roundNumber + ' rounds played' }),
+        h('p', { class: 'subtitle', text: 'First to ' + game.targetScore + ' · ' + game.roundNumber + ' round' + (game.roundNumber === 1 ? '' : 's') + ' played' }),
         h('ul', { class: 'standings' }, rows),
         history,
         h('div', { class: 'row', style: { marginTop: '22px' } }, [

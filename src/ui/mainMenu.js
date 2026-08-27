@@ -75,6 +75,7 @@
           difficulty: cfg.difficulty === 'mixed' ? CF.util.pick(CF.Bot.DIFFICULTIES) : cfg.difficulty
         });
       }
+      if (CF.Storage) CF.Storage.save();
       app.game.startMatch(roster, 'solo');
     }
   };

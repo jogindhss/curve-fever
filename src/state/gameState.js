@@ -216,7 +216,21 @@
       this.emit('score', this);
     }
 
+    /**
+     * Expire every remaining effect through its own `remove`, so a round can
+     * never end leaving a modifier (or a flipped wrap flag) applied.
+     */
+    _clearAllEffects() {
+      this.curves.forEach(c => {
+        while (c.effects.length) {
+          const eff = c.effects.pop();
+          if (CF.PowerupRegistry) CF.PowerupRegistry.expire(eff, c, this);
+        }
+      });
+    }
+
     _endRound(winner) {
+      this._clearAllEffects();
       if (winner) {
         winner.place = 1;
         winner.roundsWon += 1;

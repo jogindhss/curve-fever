@@ -51,7 +51,10 @@
 
     app.refreshIdleArena();
     app.game.on('state', onStateChange);
-    app.game.on('death', function (e) { if (CF.Sound) CF.Sound.play('crash'); });
+    app.game.on('death', function () { if (CF.Sound) CF.Sound.play('crash'); });
+    app.game.on('state', function (e) {
+      if (e.state === S.MATCH_END && CF.Sound) CF.Sound.play('win');
+    });
 
     app.loop = new CF.GameLoop({ update: update, render: render });
     app.loop.start();
@@ -140,6 +143,13 @@
     else if (game.inMatch()) game.togglePause();
     else if (game.state !== S.MENU) game.setState(S.MENU);
   }
+
+  // Browsers suspend requestAnimationFrame on a hidden tab. Without this the
+  // round would silently freeze and then resume the instant you came back,
+  // which is a great way to lose a match while alt-tabbed.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && app.game && app.game.state === S.PLAYING) app.game.togglePause();
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
