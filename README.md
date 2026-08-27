@@ -14,9 +14,9 @@ No backend, no build step, no dependencies. Vanilla HTML/CSS/JS on the Canvas 2D
 
 **▶ Play it live:** https://jogindhss.github.io/curve-fever/ — _live once GitHub Pages is enabled, see [Deploying](#deploying-to-github-pages)_
 
-> **Screenshot placeholder.** Drop a capture at `docs/screenshot.png` (or a short gif at
-> `docs/demo.gif`) and swap this block for `![Curve Fever](docs/screenshot.png)`. A good frame:
-> mid-round with 4–6 curves, a couple of power-ups on the field and the scoreboard populated.
+![Six curves mid-round, trails filling the arena, with Freeze, Invisible Trail, Jump and Forced Turn power-ups on the field](docs/screenshot.png)
+
+<sub>Six bots, one round, four power-ups on the field. The bright curve is the last one alive; dimmed trails belong to the fallen and are still very much solid.</sub>
 
 ---
 
