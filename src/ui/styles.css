@@ -26,6 +26,11 @@ html, body {
   gap: 14px;
   height: 100%;
   padding: 14px;
+  /* Flex items default to min-height/min-width:auto, which lets an oversized
+     child push past the viewport instead of shrinking. Without these the
+     arena overflows the window on small screens. */
+  min-height: 0;
+  min-width: 0;
 }
 
 #stage {
@@ -35,6 +40,8 @@ html, body {
   align-items: center;
   justify-content: center;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 canvas#game {
