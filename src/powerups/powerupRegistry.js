@@ -125,6 +125,29 @@
       remove: c => { c.mods.speedMul /= 0.6; }
     },
     {
+      id: 'sharp_turn', name: 'Sharp Turn', glyph: '↰', color: '#9ee63a', target: 'self', duration: 7,
+      description: 'Your turning circle tightens - carve corners nobody can follow.',
+      apply:  c => { c.mods.turnMul *= 1.8; },
+      remove: c => { c.mods.turnMul /= 1.8; }
+    },
+    {
+      id: 'wide_turn', name: 'Wide Turn', glyph: '↝', color: '#ff5fa8', target: 'others', duration: 6,
+      description: 'Everyone else steers like a truck - huge, sloppy turning circles.',
+      apply:  c => { c.mods.turnMul *= 0.45; },
+      remove: c => { c.mods.turnMul /= 0.45; }
+    },
+    {
+      id: 'right_angle', name: 'Right Angles', glyph: '∟', color: '#22d3ee', target: 'self', duration: 7,
+      description: 'Tron mode: tap to snap exactly 90°. No smooth steering at all.',
+      apply: function (c) {
+        c.mods.rightAngle += 1;
+        // Seed the edge tracker with whatever is held right now, so grabbing
+        // this mid-turn doesn't fire a snap the player never asked for.
+        c._lastSteer = c.steerDirection();
+      },
+      remove: c => { c.mods.rightAngle -= 1; }
+    },
+    {
       id: 'bonus_points', name: 'Bonus Points', glyph: '★', color: '#ffd429', target: 'self', duration: 0,
       description: 'Two free points. No strings.',
       apply: function (c, game) {

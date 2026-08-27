@@ -59,11 +59,15 @@
     const probe = curve.headRadius() + 1.2;
     const arena = game.arena;
 
+    // Under Right Angles the turn happens instantly and only once, so the
+    // bot has to plan against a snapped heading rather than an arc.
+    const snap = curve.mods.rightAngle > 0;
     let x = curve.x, y = curve.y, h = curve.heading, travelled = 0;
+    if (snap) h += dir * Math.PI / 2;
     const p = { x: 0, y: 0 };
 
     for (let i = 0; i < count; i++) {
-      h += dir * turn;
+      if (!snap) h += dir * turn;
       x += Math.cos(h) * step;
       y += Math.sin(h) * step;
 

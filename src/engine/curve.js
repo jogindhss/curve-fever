@@ -41,6 +41,7 @@
       this.deathCause = null;
       this.input.left = false;
       this.input.right = false;
+      this._lastSteer = 0;   // rising-edge tracking for right-angle mode
       this.resetMods();
     }
 
@@ -52,6 +53,7 @@
         ghost: 0,
         confused: 0,
         frozen: 0,         // cannot steer at all
+        rightAngle: 0,     // steer in 90 degree snaps instead of smoothly
         forcedTurn: [],    // stack of -1 / +1; last one wins
         turnMul: 1
       };
@@ -92,7 +94,14 @@
       if (!this.alive) return;
 
       const dir = this.steerDirection();
-      if (dir !== 0) this.heading += dir * this.turnRate() * dt;
+      if (this.mods.rightAngle > 0) {
+        // Tron mode: one tap = one 90 degree snap. Holding the key must not
+        // spin you, so this triggers on the rising edge, not every tick.
+        if (dir !== 0 && this._lastSteer === 0) this.heading += dir * Math.PI / 2;
+      } else if (dir !== 0) {
+        this.heading += dir * this.turnRate() * dt;
+      }
+      this._lastSteer = dir;
 
       const dist = this.speed() * dt;
       const px = this.x, py = this.y;

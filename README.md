@@ -121,6 +121,9 @@ Individually toggleable in settings, and defined in one data-driven registry
 | `❄` | Freeze | Everyone else | Locked dead straight, no steering |
 | `↻` | Forced Turn | Everyone else | Stuck turning one way |
 | `⇘` | Slow Everyone Else | Everyone else | Everyone else crawls |
+| `↰` | Sharp Turn | You | Tighter turning circle — carve corners nobody can follow |
+| `↝` | Wide Turn | Everyone else | They steer like a truck: huge, sloppy turning circles |
+| `∟` | Right Angles | You | Tron mode — tap to snap exactly 90°, no smooth steering |
 | `★` | Bonus Points | You | Two free points |
 
 Active effects appear as a chip with a live countdown next to that player's scoreboard row.
