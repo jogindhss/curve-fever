@@ -31,15 +31,17 @@
         if (app.onRender) app.onRender(delta);
       }
     });
+    app.hud = new CF.Hud(document.getElementById('hud'), app.game);
+    app.onRender = function (delta) { app.hud.tick(delta); };
     app.loop.start();
 
-    // Phase 1 harness: one curve, arrow keys, dies on wall or on its own trail.
-    app.game.startMatch([{
-      name: 'You',
-      color: CF.PALETTE[0].hex,
-      type: 'human',
-      keys: { left: 'ArrowLeft', right: 'ArrowRight' }
-    }], 'solo');
+    // Phase 2 harness: one human against three bots.
+    app.game.startMatch([
+      { name: 'You',   color: CF.PALETTE[0].hex, type: 'human', keys: { left: 'ArrowLeft', right: 'ArrowRight' } },
+      { name: 'Bot 1', color: CF.PALETTE[1].hex, type: 'bot', difficulty: 'easy' },
+      { name: 'Bot 2', color: CF.PALETTE[2].hex, type: 'bot', difficulty: 'normal' },
+      { name: 'Bot 3', color: CF.PALETTE[3].hex, type: 'bot', difficulty: 'hard' }
+    ], 'solo');
   }
 
   if (document.readyState === 'loading') {
