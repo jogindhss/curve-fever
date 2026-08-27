@@ -183,6 +183,17 @@
       if (alive.length <= endAt && this.state === S.PLAYING) this._endRound(alive[0] || null);
     }
 
+    /**
+     * Rebuild the collision grid from scratch. Only needed when trail history is
+     * *removed* (the "clear own trail" power-up) - normal play only appends.
+     */
+    rebuildGrid() {
+      this.grid.clear();
+      this.curves.forEach(c => {
+        for (let i = 0; i < c.segments.length; i++) this.grid.insert(c.segments[i]);
+      });
+    }
+
     /** Drain the segments produced since the last frame, for incremental drawing. */
     takeNewSegments() {
       const segs = this._newSegments;

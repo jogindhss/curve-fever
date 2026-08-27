@@ -90,7 +90,7 @@
     let best = 0;
     game.powerups.items.forEach(function (pu) {
       const d = Math.hypot(pu.x - ahead.x, pu.y - ahead.y);
-      if (d < reach) best = Math.max(best, (reach - d) * 0.18);
+      if (d < reach) best = Math.max(best, (reach - d) * 0.3);
     });
     return best;
   }
