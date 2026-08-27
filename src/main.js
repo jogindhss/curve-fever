@@ -1,47 +1,144 @@
 /**
- * Entry point: builds the renderer + state machine, owns the game loop, and
- * pumps keyboard state into the curves each tick.
+ * Entry point.
+ *
+ * Owns the game loop, maps state-machine states to screen modules, and pumps
+ * keyboard state into the curves. Screens are plain modules with a
+ * `render(app)` function returning a DOM node; a node may expose `update(dt)`
+ * if it needs per-frame refreshing (the countdown does).
  */
 (function (CF) {
   'use strict';
 
-  const app = {};
-  CF.app = app;
+  const S = CF.STATES;
+  const app = CF.app = {};
+
+  // state -> screen module name on the CF namespace. `null` means "no overlay".
+  const SCREENS = {
+    menu: 'MainMenu',
+    settings: 'SettingsMenu',
+    howto: 'HowTo',
+    soloSetup: 'SoloSetup',
+    lobby: 'Lobby',
+    countdown: 'Countdown',
+    playing: null,
+    paused: 'PauseMenu',
+    roundEnd: 'RoundEnd',
+    matchEnd: 'MatchEnd'
+  };
+
+  app.soloConfig = {
+    name: 'You',
+    bots: 3,
+    difficulty: 'normal',
+    keys: { left: 'ArrowLeft', right: 'ArrowRight' }
+  };
 
   function boot() {
-    const canvas = document.getElementById('game');
-    app.renderer = new CF.Renderer(canvas);
-    app.game = new CF.GameState(app.renderer);
-    CF.Keys.init();
+    app.canvas = document.getElementById('game');
+    app.overlay = document.getElementById('overlay');
+    app.hudEl = document.getElementById('hud');
 
-    app.loop = new CF.GameLoop({
-      update: function (dt) {
-        CF.Keys.applyTo(app.game.curves);
-        app.game.update(dt);
-      },
-      render: function (delta) {
-        const game = app.game;
-        if (game.arena) {
-          app.renderer.commit(game.takeNewSegments(), game.curvesById);
-          app.renderer.draw({
-            curves: game.curves,
-            powerups: game.powerups ? game.powerups.items : []
-          }, delta);
-        }
-        if (app.onRender) app.onRender(delta);
-      }
-    });
-    app.hud = new CF.Hud(document.getElementById('hud'), app.game);
-    app.onRender = function (delta) { app.hud.tick(delta); };
+    app.renderer = new CF.Renderer(app.canvas);
+    app.game = new CF.GameState(app.renderer);
+    app.hud = new CF.Hud(app.hudEl, app.game);
+
+    if (CF.PowerupRegistry) CF.PowerupRegistry.initSettings(CF.settings);
+    if (CF.Storage) CF.Storage.load();
+    if (CF.Sound) CF.Sound.init(CF.settings.sound);
+
+    CF.Keys.init();
+    CF.Keys.onKeyDown = onGlobalKey;
+
+    app.refreshIdleArena();
+    app.game.on('state', onStateChange);
+    app.game.on('death', function (e) { if (CF.Sound) CF.Sound.play('crash'); });
+
+    app.loop = new CF.GameLoop({ update: update, render: render });
     app.loop.start();
 
-    // Phase 2 harness: one human against three bots.
-    app.game.startMatch([
-      { name: 'You',   color: CF.PALETTE[0].hex, type: 'human', keys: { left: 'ArrowLeft', right: 'ArrowRight' } },
-      { name: 'Bot 1', color: CF.PALETTE[1].hex, type: 'bot', difficulty: 'easy' },
-      { name: 'Bot 2', color: CF.PALETTE[2].hex, type: 'bot', difficulty: 'normal' },
-      { name: 'Bot 3', color: CF.PALETTE[3].hex, type: 'bot', difficulty: 'hard' }
-    ], 'solo');
+    app.showScreen(app.game.state, true);
+  }
+
+  // --- loop --------------------------------------------------------------
+
+  function update(dt) {
+    CF.Keys.applyTo(app.game.curves);
+    app.game.update(dt);
+  }
+
+  function render(delta) {
+    const game = app.game;
+    if (game.inMatch() && game.arena) {
+      app.renderer.commit(game.takeNewSegments(), game.curvesById);
+      app.renderer.draw({
+        curves: game.curves,
+        powerups: game.powerups ? game.powerups.items : []
+      }, game.state === S.PAUSED ? 0 : delta);
+      app.hud.tick(delta);
+    } else {
+      app.renderer.draw({ curves: [], powerups: [] }, delta);
+    }
+    if (app.screenNode && app.screenNode.update) app.screenNode.update(delta);
+  }
+
+  // --- screens -----------------------------------------------------------
+
+  app.showScreen = function (state, force) {
+    const name = SCREENS[state];
+    const mod = name ? CF[name] : null;
+    if (!force && app.screenState === state) return;
+    app.screenState = state;
+
+    app.overlay.innerHTML = '';
+    app.screenNode = null;
+
+    if (mod && mod.render) {
+      const node = mod.render(app);
+      app.screenNode = node;
+      app.overlay.appendChild(node);
+    }
+    app.overlay.classList.toggle('blocking', !!(mod && mod.blocking));
+    app.hudEl.classList.toggle('hidden', !app.game.inMatch());
+  };
+
+  function onStateChange(e) {
+    // Leaving a match: hand the canvas back to the idle backdrop.
+    if (!app.game.inMatch() && app.renderer.arena !== app.idleArena) {
+      app.refreshIdleArena(true);
+    }
+    app.showScreen(e.state, true);
+  }
+
+  app.refreshIdleArena = function (apply) {
+    const dims = CF.arenaDimensions(CF.settings);
+    app.idleArena = new CF.Arena(dims.w, dims.h, {
+      wrap: CF.settings.wrap, shape: CF.settings.arenaShape
+    });
+    if (apply !== false && !app.game.inMatch()) app.renderer.setArena(app.idleArena);
+  };
+
+  app.openSettings = function (returnTo) {
+    app.settingsReturnTo = returnTo || app.game.state;
+    app.game.setState(S.SETTINGS);
+  };
+
+  app.closeSettings = function () {
+    if (CF.Storage) CF.Storage.save();
+    app.game.setState(app.settingsReturnTo || S.MENU);
+  };
+
+  app.rematch = function () {
+    if (app.game.roster) app.game.startMatch(app.game.roster, app.game.matchMode);
+  };
+
+  // --- global keys -------------------------------------------------------
+
+  function onGlobalKey(e) {
+    if (e.code !== 'Escape') return;
+    const game = app.game;
+    if (game.state === S.SETTINGS) app.closeSettings();
+    else if (game.inMatch()) game.togglePause();
+    else if (game.state !== S.MENU) game.setState(S.MENU);
   }
 
   if (document.readyState === 'loading') {

@@ -38,6 +38,40 @@
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
   };
 
+  /**
+   * Minimal hyperscript helper so the UI modules can build DOM without a
+   * template engine. h('div', {class:'x', onclick:fn}, [child, 'text'])
+   */
+  U.h = function (tag, props, children) {
+    const el = document.createElement(tag);
+    props = props || {};
+    Object.keys(props).forEach(function (k) {
+      const v = props[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'style') Object.assign(el.style, v);
+      else if (k.indexOf('on') === 0 && typeof v === 'function') {
+        el.addEventListener(k.slice(2).toLowerCase(), v);
+      } else el.setAttribute(k, v === true ? '' : v);
+    });
+    U.append(el, children);
+    return el;
+  };
+
+  U.append = function (el, children) {
+    if (children === null || children === undefined || children === false) return el;
+    if (Array.isArray(children)) {
+      children.forEach(function (c) { U.append(el, c); });
+    } else if (children instanceof Node) {
+      el.appendChild(children);
+    } else {
+      el.appendChild(document.createTextNode(String(children)));
+    }
+    return el;
+  };
+
   /** Tiny pub/sub used by the state machine and UI screens. */
   U.Emitter = class Emitter {
     constructor() { this._handlers = {}; }

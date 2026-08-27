@@ -62,6 +62,7 @@
      */
     startMatch(roster, mode) {
       this.matchMode = mode || 'solo';
+      this.roster = roster;   // kept so Rematch can rebuild the same line-up
       this.settings = CF.settings;
       this.roundNumber = 0;
       this.history = [];
@@ -94,7 +95,7 @@
         c.resetForRound();
         c.spawn(this.arena, this.settings);
       });
-      this._spreadOutSpawns();
+      this._placeSpawns();
 
       if (CF.PowerupManager) {
         this.powerups = this.powerups || new CF.PowerupManager(this);
@@ -110,25 +111,27 @@
     }
 
     /**
-     * Nudge spawn points apart so two curves don't start on top of each other.
-     * A few retries is plenty - we don't need a perfect packing.
+     * Deal spawn points around a jittered ring, each curve facing roughly
+     * tangentially. Purely random spawns look fine but play badly: headings
+     * that all point at the middle send everyone into a pile-up in the first
+     * two seconds, which is a miserable way to lose a round.
      */
-    _spreadOutSpawns() {
-      const minDist = Math.min(this.arena.width, this.arena.height) * 0.22;
-      for (let pass = 0; pass < 12; pass++) {
-        let ok = true;
-        for (let i = 0; i < this.curves.length; i++) {
-          for (let j = i + 1; j < this.curves.length; j++) {
-            const a = this.curves[i], b = this.curves[j];
-            if (Math.hypot(a.x - b.x, a.y - b.y) < minDist) {
-              const s = this.arena.randomSpawn();
-              b.x = s.x; b.y = s.y; b.heading = s.heading;
-              ok = false;
-            }
-          }
-        }
-        if (ok) break;
-      }
+    _placeSpawns() {
+      const a = this.arena;
+      const n = this.curves.length;
+      const maxR = (a.shape === 'circle' ? a.radius : Math.min(a.width, a.height) / 2) * 0.62;
+      const offset = Math.random() * Math.PI * 2;
+
+      CF.util.shuffle(this.curves.slice()).forEach((c, i) => {
+        const angle = offset + (i / n) * Math.PI * 2 + CF.util.rand(-0.18, 0.18);
+        const r = maxR * CF.util.rand(0.7, 1);
+        c.x = a.cx + Math.cos(angle) * r;
+        c.y = a.cy + Math.sin(angle) * r;
+        // Tangential heading (either way round the ring) keeps curves circling
+        // the arena rather than converging on its centre.
+        const spin = Math.random() < 0.5 ? 1 : -1;
+        c.heading = angle + spin * Math.PI / 2 + CF.util.rand(-0.35, 0.35);
+      });
     }
 
     // --- per-frame ---------------------------------------------------------
