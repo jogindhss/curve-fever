@@ -52,6 +52,9 @@
       // One-shot binding capture swallows the key entirely.
       if (Keys._captureCb) {
         e.preventDefault();
+        // Some IME/synthetic events arrive with no physical key. Binding "" would
+        // silently produce a control that can never fire, so keep listening.
+        if (!e.code) return;
         const cb = Keys._captureCb;
         Keys._captureCb = null;
         cb(e.code);
