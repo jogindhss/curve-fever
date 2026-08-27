@@ -12,7 +12,7 @@ Two modes, both entirely local:
 
 No backend, no build step, no dependencies. Vanilla HTML/CSS/JS on the Canvas 2D API.
 
-**▶ Play it live:** _<add your GitHub Pages URL here once Pages is enabled — see [Deploying](#deploying-to-github-pages)>_
+**▶ Play it live:** https://ssjogindh.github.io/curve-fever/ — _live once GitHub Pages is enabled, see [Deploying](#deploying-to-github-pages)_
 
 > **Screenshot placeholder.** Drop a capture at `docs/screenshot.png` (or a short gif at
 > `docs/demo.gif`) and swap this block for `![Curve Fever](docs/screenshot.png)`. A good frame:
@@ -203,15 +203,15 @@ there is no build step, and no GitHub Actions workflow is needed.
 2. On GitHub: **Settings → Pages**.
 3. Under **Build and deployment**, set **Source** to *Deploy from a branch*.
 4. Choose branch **`main`** and folder **`/ (root)`**, then **Save**.
-5. Wait a minute, then open `https://<your-username>.github.io/<repo-name>/` and paste that URL into
-   the *Play it live* link at the top of this file.
+5. Wait a minute, then open https://ssjogindh.github.io/curve-fever/ — the *Play it live* link at the
+   top of this file already points there.
 
 A `.nojekyll` file is included so Pages serves the folder verbatim.
 
 ### Pushing this repository
 
 ```bash
-git remote add origin https://github.com/<your-username>/curve-fever.git
+git remote add origin https://github.com/ssjogindh/curve-fever.git
 ```
 
 ```bash
