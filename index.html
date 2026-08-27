@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curve Fever — local clone</title>
+<link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game"></canvas>
+      <div id="overlay"></div>
+    </div>
+    <aside id="hud"></aside>
+  </div>
+
+  <!-- Plain scripts on a single CF namespace: no build step, and index.html
+       works straight from the filesystem as well as from GitHub Pages. -->
+  <script src="src/config.js"></script>
+  <script src="src/util.js"></script>
+  <script src="src/engine/arena.js"></script>
+  <script src="src/engine/collision.js"></script>
+  <script src="src/engine/curve.js"></script>
+  <script src="src/engine/gameLoop.js"></script>
+  <script src="src/input/keyBindings.js"></script>
+  <script src="src/render/renderer.js"></script>
+  <script src="src/state/gameState.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
